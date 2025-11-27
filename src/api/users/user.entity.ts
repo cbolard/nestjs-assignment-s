@@ -1,10 +1,10 @@
 import {
-	Column,
-	Entity,
-	JoinTable,
-	ManyToMany,
-	OneToMany,
-	PrimaryGeneratedColumn,
+    Column,
+    Entity,
+    JoinTable,
+    ManyToMany,
+    OneToMany,
+    PrimaryGeneratedColumn,
 } from "typeorm";
 import { Project } from "../projects/project.entity";
 import { Task } from "../tasks/task.entity";
@@ -20,7 +20,7 @@ export class User {
     @Column({ length: 40, name: "last_name" })
     lastName: string;
 
-    @Column()
+    @Column({ unique: true })
     email: string;
 
     @Column()

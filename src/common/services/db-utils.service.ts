@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException } from "@nestjs/common";
+import { BadRequestException, Injectable, InternalServerErrorException } from "@nestjs/common";
 import { QueryFailedError } from "typeorm";
 
 @Injectable()
@@ -7,10 +7,15 @@ export class DbUtilsService {
 	 * Handles database operation errors consistently across service methods
 	 *
 	 * @param err - The error caught during a database operation
-	 * @throws {InternalServerErrorException} - With appropriate error message
+	 * @throws {BadRequestException} - For constraint violations (e.g., duplicate entries)
+	 * @throws {InternalServerErrorException} - For other database errors
 	 */
 	private handleDbError(err: unknown): never {
 		if (err instanceof QueryFailedError) {
+			// Check for duplicate entry error (MySQL/MariaDB error code)
+			if (err.message.includes("Duplicate entry")) {
+				throw new BadRequestException(`Duplicate entry: ${err.message}`);
+			}
 			throw new InternalServerErrorException(`Database error: ${err.message}`);
 		}
 		throw new InternalServerErrorException("An unexpected error occurred");
